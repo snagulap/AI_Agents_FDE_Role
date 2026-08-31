@@ -1,0 +1,69 @@
+name: CI
+
+# Runs on every push and every pull request targeting main — this is the
+# "automatically test on commit" behavior, done the standard way: not on
+# your machine at commit time, but in a clean cloud runner right after
+# GitHub receives the push. That way a green check means "this actually
+# works from scratch," not just "it worked on my machine."
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  # Runs first and fastest: catches style/import issues and real bugs
+  # (unused imports, undefined names) that ruff can find without running
+  # any code. No point waiting on the test job if this fails.
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dev dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Ruff check (lint)
+        run: ruff check .
+
+      - name: Ruff format check
+        run: ruff format --check .
+        # Doesn't rewrite files — only fails if something isn't already
+        # formatted the way `ruff format` would leave it. Run
+        # `ruff format .` locally to fix, then commit the result.
+
+  test:
+    runs-on: ubuntu-latest
+    needs: lint
+    # needs: lint means this job waits for lint to pass first — no point
+    # spinning up a second runner to execute tests against code that
+    # already fails style/import checks.
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run tests
+        run: pytest -v
+        # NOTE: test_planner.py (once written) calls the real local model
+        # through Ollama. This runner has no Ollama server and no GPU/CPU
+        # budget for one — that call will fail here even though it works
+        # on your machine. Before filling in that test for real, split it:
+        #   - a fast test that mocks call_llm() and checks planner_node's
+        #     logic (JSON parsing, state shape) — this runs in CI every time
+        #   - the real-model test stays something you run locally only
+        # This split — mock the external dependency in CI, keep a real
+        # integration test for local/manual runs — is standard practice
+        # and worth being able to explain in an interview.

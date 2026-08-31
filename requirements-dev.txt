@@ -1,0 +1,6 @@
+# Tools needed to develop this project but not to run it — kept separate
+# from requirements.txt so a deployed/production install never pulls in
+# linters it doesn't need.
+-r requirements.txt
+
+ruff==0.7.4

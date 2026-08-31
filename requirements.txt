@@ -1,0 +1,12 @@
+# Core orchestration
+langgraph==0.2.60
+
+# Local LLM client (talks to a locally running Ollama server — no API key)
+ollama==0.4.4
+
+# Testing
+pytest==8.3.3
+
+# --- added in later steps, not needed yet ---
+# moviepy          # Step 4: assembling clips + audio into one file
+# edge-tts          # Step 5 (optional): free narration voiceover

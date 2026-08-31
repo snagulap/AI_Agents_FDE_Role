@@ -1,0 +1,9 @@
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+# Sensible starting set: real bugs (F), style (E/W), import order (I).
+# Widen this later as the codebase grows — starting strict on a near-empty
+# project just makes every first commit fight the linter for no reason.
+select = ["E", "F", "W", "I"]
