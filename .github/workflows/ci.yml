@@ -57,14 +57,19 @@ jobs:
 
       - name: Run tests
         run: |
-          pytest -v
-          code=$?
+          # GitHub Actions runs this block with `bash -e`: the script aborts
+          # the instant any plain command exits non-zero, *before* a later
+          # line could inspect $?. So the exit-code check has to happen in
+          # the same statement as the failing command — `cmd || code=$?`
+          # is a construct `-e` does not treat as fatal, which is what lets
+          # us actually read pytest's exit code instead of dying on it.
+          pytest -v || code=$?
+          code=${code:-0}
           # pytest exits 5 when zero tests are collected — true right now
-          # since tests/ is still empty, and GitHub Actions would otherwise
-          # fail this step on that alone. Allow only that specific code;
+          # since tests/ is still empty. Allow only that specific code;
           # any other non-zero exit (an actual failing/erroring test) still
           # fails the build. Remove this whole block once a real test exists.
-          if [ $code -ne 0 ] && [ $code -ne 5 ]; then exit $code; fi
+          if [ "$code" -ne 0 ] && [ "$code" -ne 5 ]; then exit "$code"; fi
         # NOTE: test_planner.py (once written) calls the real local model
         # through Ollama. This runner has no Ollama server and no GPU/CPU
         # budget for one — that call will fail here even though it works
