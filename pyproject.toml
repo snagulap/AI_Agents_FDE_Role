@@ -7,3 +7,10 @@ target-version = "py311"
 # Widen this later as the codebase grows — starting strict on a near-empty
 # project just makes every first commit fight the linter for no reason.
 select = ["E", "F", "W", "I"]
+
+[tool.pytest.ini_options]
+# Registering this marker turns an unregistered-marker warning into
+# nothing — pytest just needs to know it's deliberate, not a typo.
+markers = [
+    "local_only: calls the real local Ollama server; skipped in CI (see ci.yml), run manually with `pytest -m local_only`",
+]

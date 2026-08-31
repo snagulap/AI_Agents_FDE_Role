@@ -7,6 +7,15 @@ ollama==0.4.4
 # Testing
 pytest==8.3.3
 
-# --- added in later steps, not needed yet ---
-# moviepy          # Step 4: assembling clips + audio into one file
-# edge-tts          # Step 5 (optional): free narration voiceover
+# Narration (Step 4) — free, no API key, needs internet access. Verified
+# working in this environment before being added here.
+edge-tts==7.2.8
+
+# Video generation (Step 2) — calls a free public Hugging Face Space,
+# no API key, needs internet access. Verified with a real generation
+# before being added here; two other free Spaces were tried and found
+# broken/unsuitable first (see docs/DEBUGGING_LOG.md issue 12).
+gradio_client==2.6.1
+
+# --- added in a later step, not needed yet ---
+# moviepy          # Step 5: assembling clips + audio into one file

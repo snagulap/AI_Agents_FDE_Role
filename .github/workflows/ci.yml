@@ -56,9 +56,12 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Run tests
-        run: pytest -v
-        # test_planner.py mocks call_llm() (see the test file), so this
-        # runs with no Ollama server needed — the exit-code-5 workaround
-        # that used to live here is gone now that a real test exists to
-        # collect. If tests/ ever goes empty again, this step should fail
-        # loudly again, not silently pass — that's intentional.
+        run: pytest -v -m "not local_only"
+        # -m "not local_only" excludes tests/test_planner_integration.py
+        # (and anything else marked local_only) — those call the real
+        # Ollama server, which doesn't exist on this runner. Everything
+        # else mocks its external dependency (see each test file), so
+        # this runs with no Ollama server needed at all. The exit-code-5
+        # workaround that used to live here is gone now that real tests
+        # exist to collect — if tests/ ever goes empty again, this step
+        # should fail loudly again, not silently pass.

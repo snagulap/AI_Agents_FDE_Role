@@ -216,3 +216,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# This project's own generated output — video clips, narration audio,
+# manifests. Regenerable, often large binary files, never source.
+output/
