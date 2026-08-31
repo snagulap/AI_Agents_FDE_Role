@@ -56,27 +56,9 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Run tests
-        run: |
-          # GitHub Actions runs this block with `bash -e`: the script aborts
-          # the instant any plain command exits non-zero, *before* a later
-          # line could inspect $?. So the exit-code check has to happen in
-          # the same statement as the failing command — `cmd || code=$?`
-          # is a construct `-e` does not treat as fatal, which is what lets
-          # us actually read pytest's exit code instead of dying on it.
-          pytest -v || code=$?
-          code=${code:-0}
-          # pytest exits 5 when zero tests are collected — true right now
-          # since tests/ is still empty. Allow only that specific code;
-          # any other non-zero exit (an actual failing/erroring test) still
-          # fails the build. Remove this whole block once a real test exists.
-          if [ "$code" -ne 0 ] && [ "$code" -ne 5 ]; then exit "$code"; fi
-        # NOTE: test_planner.py (once written) calls the real local model
-        # through Ollama. This runner has no Ollama server and no GPU/CPU
-        # budget for one — that call will fail here even though it works
-        # on your machine. Before filling in that test for real, split it:
-        #   - a fast test that mocks call_llm() and checks planner_node's
-        #     logic (JSON parsing, state shape) — this runs in CI every time
-        #   - the real-model test stays something you run locally only
-        # This split — mock the external dependency in CI, keep a real
-        # integration test for local/manual runs — is standard practice
-        # and worth being able to explain in an interview.
+        run: pytest -v
+        # test_planner.py mocks call_llm() (see the test file), so this
+        # runs with no Ollama server needed — the exit-code-5 workaround
+        # that used to live here is gone now that a real test exists to
+        # collect. If tests/ ever goes empty again, this step should fail
+        # loudly again, not silently pass — that's intentional.

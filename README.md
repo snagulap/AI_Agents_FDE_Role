@@ -6,9 +6,7 @@ See `docs/ARCHITECTURE.md` for what each file does and how the pieces connect.
 
 ## Status
 
-All node files are empty scaffolding — nothing is implemented yet.
-
-- [ ] Step 1 — Planner node (topic → scene list) — `src/nodes/planner.py`
+- [x] Step 1 — Planner node (topic/description/duration → scene list) — `src/nodes/planner.py`, unit-tested with a mocked model call
 - [ ] Step 2 — Generator node (scene → video clip)
 - [ ] Step 3 — Reviewer node (does the clip match the scene? retry if not)
 - [ ] Step 4 — Narrator node (optional TTS voiceover)
